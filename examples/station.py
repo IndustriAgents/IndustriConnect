@@ -2,6 +2,11 @@
 import argparse
 import json
 
+if __package__:
+    from .control import decide
+else:
+    from control import decide
+
 MANUAL = {
     "part_present": ("Feed sensor", "§2.1", "A part must be present."),
     "cycle_ready": ("Cycle status", "§2.2", "The previous cycle must be complete."),
@@ -21,7 +26,7 @@ def investigate(signals, tool):
         state = "unknown"
     else:
         state = "ready"
-    decision = "allow" if tool in ("read_signal", "read_manual") else "deny"
+    decision = decide(tool)
     return dict(state=state, evidence=evidence, requested_tool=tool, decision=decision)
 
 

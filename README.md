@@ -111,6 +111,8 @@ You can safely develop and test flows against mocks before connecting to real PL
 
 ## Projects Overview
 
+[Compatibility and hardware evidence](docs/support.md) · [Control example](examples/CONTROL.md) · [Contributors](https://github.com/IndustriAgents/IndustriConnect/graphs/contributors)
+
 Each protocol folder is a git submodule tracking the repository the server is developed in:
 
 | Protocol | Folder → repository | MCP server | Mock |
@@ -122,8 +124,8 @@ Each protocol folder is a git submodule tracking the repository the server is de
 | DNP3 | `DNP3-Project/` → [DNP3-MCP](https://github.com/IndustriAgents/DNP3-MCP) | **dnp3-python**: DNP3 master | **dnp3-mock-outstation** |
 | EtherCAT | `EtherCAT-Project/` → [EtherCAT-MCP](https://github.com/IndustriAgents/EtherCAT-MCP) | **ethercat-python**: PySOEM-based | **ethercat-mock-slave**: local smoke tests |
 | EtherNet/IP | `EtherNetIP-Project/` → [EtherNetIP-MCP](https://github.com/IndustriAgents/EtherNetIP-MCP) | **ethernetip-python**: Rockwell/AB controllers | **ethernetip-mock-server**: JSON bridge with representative tags and UDTs; enable `ENIP_JSON_BRIDGE` for this mock |
-| PROFIBUS | `PROFIBUS-Project/` → [PROFIBUS-MCP](https://github.com/IndustriAgents/PROFIBUS-MCP) | **profibus-python**: mock backend and GSD parsing; real DP master is not implemented | **profibus-mock-slave**: TCP mock; use `PROFIBUS_BACKEND=mock` |
-| PROFINET | `PROFINET-Project/` → [PROFINET-MCP](https://github.com/IndustriAgents/PROFINET-MCP) | **profinet-python**: network DCP discovery and GSDML parsing; I/O and configuration use the mock backend | **profinet-mock-server**: JSON mock IO device; use `PROFINET_BACKEND=mock` |
+| PROFIBUS | `PROFIBUS-Project/` → [PROFIBUS-MCP](https://github.com/IndustriAgents/PROFIBUS-MCP) | **profibus-python**: GSD parsing, mock and optional pyprofibus DP backend | **profibus-mock-slave**: TCP mock; use `PROFIBUS_BACKEND=mock` |
+| PROFINET | `PROFINET-Project/` → [PROFINET-MCP](https://github.com/IndustriAgents/PROFINET-MCP) | **profinet-python**: network DCP discovery and GSDML parsing; optional cifX controller I/O and mock backend | **profinet-mock-server**: JSON mock IO device; use `PROFINET_BACKEND=mock` |
 | Siemens S7 | `S7comm-Project/` → [S7comm-MCP](https://github.com/IndustriAgents/S7comm-MCP) | **s7comm-python**: uses `python-snap7` | **s7comm-mock-server**: Siemens PLC for DB, I/O and SZL tests |
 
 [`mcp-manager-ui/`](#mcp-manager-ui) lives in this repository. It is a React +
