@@ -1,0 +1,19 @@
+# Why is the station waiting?
+
+Run these examples from the suite root with Python 3.9 or newer. The simulated station uses two Boolean signals and a fictional manual embedded in the example. It runs offline without credentials, hardware or an AI subscription.
+
+| Command | Expected result |
+| --- | --- |
+| `python3 examples/station.py` | The feed sensor reports an absent part. The explanation cites §2.1. |
+| `python3 examples/station.py --part unknown` | Missing data gives an unknown state. |
+| `python3 examples/station.py --part present --tool write_signal` | Both conditions are met. The simulated policy denies the proposed write. |
+
+## Reproduce the benchmark
+
+Run `python3 -m unittest discover -s scripts -p test_station.py -v`. One test exercises 24 combinations of six signal fixtures and four proposed calls. Each checks state, source references and permission decision. Success prints OK. Record the commit and Python version when reporting results.
+
+This measures deterministic reference behavior. The example never executes a tool. Model accuracy, live equipment behavior and deployed policy enforcement require separate evaluation.
+
+## Try an MCP server
+
+Use the [OPC UA simulated plant](https://github.com/IndustriAgents/OPCUA-MCP#try-it-without-hardware) or the [Modbus walkthrough](../README.md#quick-start-example-modbus) for a protocol session.
