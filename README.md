@@ -4,9 +4,11 @@
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-server_suite-0b7285)](https://modelcontextprotocol.io)
 [![Protocols](https://img.shields.io/badge/protocols-10-4c6ef5)](#repository-layout)
 
-A collection of Model Context Protocol (MCP) servers and tools for industrial automation protocols. The suite lets AI assistants and other MCP‑compatible clients talk to real (or simulated) PLCs and control systems using familiar protocols like Modbus, MQTT/Sparkplug B, OPC UA, BACnet, DNP3, EtherCAT, EtherNet/IP, PROFIBUS, PROFINET, and Siemens S7 (S7comm).
+Connect AI agents to industrial systems through MCP servers and test workflows with simulated devices.
 
-This repository brings the suite together. Each protocol server is developed in its own repository under [IndustriAgents](https://github.com/IndustriAgents) and pinned here as a git submodule, alongside `mcp-manager-ui` and the whitepaper.
+**[Try the offline station example](examples/README.md)** · [Run a Modbus simulator](#quick-start-example-modbus) · [Compare adapters](#projects-overview) · [Permissions](SECURITY.md)
+
+Use the bundled console to test several adapters together. For standalone chat with local or cloud models, see [IndustriCode](https://github.com/IndustriAgents/IndustriCode).
 
 <p align="center">
   <picture>
@@ -284,7 +286,7 @@ speak have no authentication of their own. [**SECURITY.md**](SECURITY.md)
 explains how to run them safely and how to report a vulnerability privately —
 please do not open a public issue for one.
 
-## 📌 Citation
+## Citation
 If you use this work, please cite:
 
 ```bibtex
