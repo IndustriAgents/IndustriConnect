@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the IndustriConnect paper when using this suite."
+title: "IndustriConnect: MCP Adapters and Mock-First Evaluation for AI-Assisted Industrial Operations"
+type: software
+authors:
+  - family-names: Xavier
+    given-names: Melwin
+  - family-names: Jolly
+    given-names: Melveena
+  - family-names: M A
+    given-names: Vaisakh
+  - family-names: Xavier
+    given-names: Midhun
+url: "https://arxiv.org/abs/2603.24703"
