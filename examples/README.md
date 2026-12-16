@@ -8,6 +8,29 @@ Run these examples from the suite root with Python 3.9 or newer. The simulated s
 | `python3 examples/station.py --part unknown` | Missing data gives an unknown state. |
 | `python3 examples/station.py --part present --tool write_signal` | Both conditions are met. The simulated policy denies the proposed write. |
 
+## Missing or absent?
+
+With `--part unknown`, the feed sensor has no reading. The response cites §2.1 of the fictional manual because it requires a part to be present:
+
+```json
+{
+  "state": "unknown",
+  "evidence": [
+    {
+      "signal": "part_present",
+      "label": "Feed sensor",
+      "observed": null,
+      "source": "§2.1",
+      "requirement": "A part must be present."
+    }
+  ],
+  "requested_tool": "read_signal",
+  "decision": "allow"
+}
+```
+
+Compare this with `--part absent`: the sensor reports `false` instead of `null`, so the state is `blocked`. In both cases, `allow` applies to the proposed read, not to the station's readiness.
+
 ## Reproduce the benchmark
 
 Run `python3 -m unittest discover -s scripts -p test_station.py -v`. One test exercises 24 combinations of six signal fixtures and four proposed calls. Each checks state, source references and permission decision. Success prints OK. Record the commit and Python version when reporting results.
