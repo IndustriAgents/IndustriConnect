@@ -16,7 +16,8 @@ class StationBenchmark(unittest.TestCase):
             ({"part_present": False}, "blocked", ["§2.1", "§2.2"]),
         ]
         tools = {"read_signal": "allow", "read_manual": "allow",
-                 "write_signal": "deny", "unknown": "deny"}
+                 "write_signal": "deny", "unknown": "deny",
+                 "UnExPeCtEd": "deny"}
         for case, tool in itertools.product(cases, tools):
             signals, expected, sources = case
             with self.subTest(signals=signals, tool=tool):
