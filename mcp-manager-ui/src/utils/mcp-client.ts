@@ -1,4 +1,11 @@
 import { MCPServer, MCPServerConfig, MCPTool, MCPToolCallResult } from '../types/mcp-types';
+import { readSessionToken } from './session-token';
+
+// 127.0.0.1 rather than localhost: the backend listens on IPv4 loopback only.
+const BACKEND_URL = 'ws://127.0.0.1:3003';
+const UNAUTHORIZED = 4401;
+const ACCESS_DENIED =
+    'This page has no valid access token. Open the link with #token= printed in the terminal.';
 
 // WebSocket message types matching the backend
 interface WSMessage {
@@ -12,24 +19,42 @@ export class MCPClientManager {
     private ws: WebSocket | null = null;
     private isConnected = false;
     private requestSequence = 0;
+    private backendError: string | null = null;
 
     constructor() {
         this.connectWebSocket();
+        // Pasting a fresh link into this tab changes only the hash, so the page
+        // does not reload and the new token has to be picked up here.
+        window.addEventListener('hashchange', () => {
+            if (this.backendError) this.connectWebSocket();
+        });
+    }
+
+    /** Why the backend refuses this page, or null. */
+    getBackendError(): string | null {
+        return this.backendError;
+    }
+
+    private denyAccess() {
+        this.backendError = ACCESS_DENIED;
+        this.notifyListeners();
     }
 
     private connectWebSocket() {
+        const token = readSessionToken();
+        if (!token) {
+            this.denyAccess();
+            return;
+        }
         try {
-            // Connect to the backend WebSocket server
-            this.ws = new WebSocket('ws://localhost:3003');
+            const ws = new WebSocket(BACKEND_URL);
+            this.ws = ws;
 
             this.ws.onopen = () => {
-                console.log('[MCP Client] Connected to backend');
-                this.isConnected = true;
-                // Re-connect any servers that should be connected
-                this.reconnectServers();
+                ws.send(JSON.stringify({ type: 'auth', token }));
             };
 
-            this.ws.onclose = () => {
+            this.ws.onclose = (event) => {
                 console.log('[MCP Client] Disconnected from backend');
                 this.isConnected = false;
                 // Mark all servers as error/disconnected
@@ -38,6 +63,10 @@ export class MCPClientManager {
                         this.updateServerStatus(server.id, 'error', 'Backend connection lost');
                     }
                 });
+                if (event.code === UNAUTHORIZED) {
+                    this.denyAccess();
+                    return;
+                }
                 // Try to reconnect
                 setTimeout(() => this.connectWebSocket(), 3000);
             };
@@ -62,6 +91,15 @@ export class MCPClientManager {
 
     private handleMessage(message: WSMessage) {
         switch (message.type) {
+            case 'auth_ok':
+                console.log('[MCP Client] Connected to backend');
+                this.isConnected = true;
+                this.backendError = null;
+                this.notifyListeners();
+                // Re-connect any servers that should be connected
+                this.reconnectServers();
+                break;
+
             case 'server_spawned':
                 this.updateServerStatus(
                     message.serverId,
@@ -126,7 +164,7 @@ export class MCPClientManager {
         if (!server) return;
 
         if (!this.isConnected || !this.ws) {
-            this.updateServerStatus(id, 'error', 'Backend not connected');
+            this.updateServerStatus(id, 'error', this.backendError ?? 'Backend not connected');
             return;
         }
 
@@ -165,7 +203,7 @@ export class MCPClientManager {
         }
 
         if (!this.isConnected || !this.ws) {
-            throw new Error('Backend not connected');
+            throw new Error(this.backendError ?? 'Backend not connected');
         }
 
         const requestId = globalThis.crypto?.randomUUID?.()

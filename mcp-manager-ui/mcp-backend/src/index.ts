@@ -1,50 +1,38 @@
 import express from 'express';
-import cors from 'cors';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { createServer } from 'http';
+import { existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { resolveToken, TOKEN_VARIABLE } from './access.js';
 import { MCPWebSocketServer } from './websocket-server.js';
 
-// Reconstruct __dirname for ESM
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// This service starts any command its client asks for, so it is never offered
+// on a network interface. There is deliberately no setting to change that.
+const HOST = '127.0.0.1';
+const PORT = parseInt(process.env.PORT || '3003', 10);
+const token = resolveToken();
 
-// On Render, PORT is provided. Default to 3000 if not.
-const PORT = parseInt(process.env.PORT || '3000', 10);
-
-// Start Express server
 const app = express();
-app.use(cors());
-app.use(express.json());
-
-// Create HTTP server
-const server = createServer(app);
-
-// Serve static files from the 'public' directory
 const publicPath = path.join(process.cwd(), 'public');
 app.use(express.static(publicPath));
 
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'mcp-backend' });
 });
 
 // Fallback to index.html for SPA routing
-app.get('*', (req, res) => {
+app.get('*', (_req, res) => {
     res.sendFile(path.join(publicPath, 'index.html'));
 });
 
-// Start WebSocket server attached to the SAME HTTP server
-// We need to modify MCPWebSocketServer to accept an existing server instance
-// OR we just pass the server to it.
-// Let's modify websocket-server.ts to support attaching to a server.
+const server = createServer(app);
+new MCPWebSocketServer(server, token);
 
-// Temporarily, let's see how MCPWebSocketServer is implemented.
-// It creates a new WebSocketServer({ port }).
-// We need it to be WebSocketServer({ server }).
-
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`[HTTP+WS] Server running on http://0.0.0.0:${PORT}`);
+server.listen(PORT, HOST, () => {
+    console.log(`[HTTP+WS] Server running on http://${HOST}:${PORT}`);
+    if (process.env[TOKEN_VARIABLE] === undefined) {
+        const servesUi = existsSync(path.join(publicPath, 'index.html'));
+        console.log(servesUi
+            ? `Open http://${HOST}:${PORT}/#token=${token}`
+            : `Access token for the UI: add #token=${token} to its address`);
+    }
 });
-
-// Initialize WS server (we'll need to update the class)
-new MCPWebSocketServer(server);

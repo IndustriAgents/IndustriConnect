@@ -58,6 +58,7 @@ function AppContent() {
   // MCP state
   const [mcpConfig, setMcpConfig] = useState<MCPServersConfig>({ mcpServers: {} });
   const [mcpServers, setMcpServers] = useState<MCPServer[]>([]);
+  const [backendError, setBackendError] = useState(() => mcpClientManager.getBackendError());
   const [showMCPConfig, setShowMCPConfig] = useState(false);
   const [showModelSettings, setShowModelSettings] = useState(false);
 
@@ -79,6 +80,7 @@ function AppContent() {
     // Listen for MCP connection changes
     const unsubscribe = mcpClientManager.onConnectionChange((updatedServers) => {
       setMcpServers(updatedServers);
+      setBackendError(mcpClientManager.getBackendError());
     });
 
     return () => unsubscribe();
@@ -239,6 +241,7 @@ function AppContent() {
         onSendMessage={handleSendMessage}
         isLoading={isLoading}
         mcpServers={mcpServers}
+        backendError={backendError}
         onMCPConnect={handleMCPConnect}
         onMCPDisconnect={handleMCPDisconnect}
         onOpenSettings={() => setShowMCPConfig(true)}

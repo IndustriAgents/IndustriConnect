@@ -116,7 +116,7 @@ For `mcp-manager-ui`:
 cd mcp-manager-ui
 npm install
 (cd mcp-backend && npm install)
-PORT=3003 npm run dev        # the UI expects mcp-backend on port 3003
+npm run dev
 ```
 
 ## Testing a change

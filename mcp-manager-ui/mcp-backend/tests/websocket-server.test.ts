@@ -6,9 +6,11 @@ import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { MCPWebSocketServer } from '../src/websocket-server.js';
 
+const TOKEN = 'test-token-'.repeat(4);
+
 test('WebSocket tool replies preserve request IDs on success and failure', async t => {
   const server = createServer();
-  const gateway = new MCPWebSocketServer(server);
+  const gateway = new MCPWebSocketServer(server, TOKEN);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
@@ -31,6 +33,8 @@ test('WebSocket tool replies preserve request IDs on success and failure', async
       await once(socket, 'message', { signal: AbortSignal.timeout(5000) });
     }
   }
+  socket.send(JSON.stringify({ type: 'auth', token: TOKEN }));
+  await responseFor('auth_ok');
   socket.send(JSON.stringify({
     type: 'spawn_server', serverId: 'fixture', serverName: 'Fixture',
     config: {

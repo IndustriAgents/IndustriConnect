@@ -28,6 +28,8 @@ interface IndustrialUIProps {
   onSendMessage: (content: string) => Promise<void>;
   isLoading: boolean;
   mcpServers: MCPServer[];
+  /** Why the backend refuses this page, or null. */
+  backendError: string | null;
   onMCPConnect: (serverId: string) => void;
   onMCPDisconnect: (serverId: string) => void;
   onOpenSettings: () => void;
@@ -44,10 +46,10 @@ const statusDot = (status: MCPServer['status']) => {
   return 'dot';
 };
 
-const statusLabel = (status: MCPServer['status']) => {
+const statusLabel = ({ status, error }: MCPServer) => {
   if (status === 'connected') return 'connected — click to disconnect';
   if (status === 'connecting') return 'connecting';
-  if (status === 'error') return 'error — click to retry';
+  if (status === 'error') return `error${error ? `: ${error}` : ''} — click to retry`;
   return 'disconnected — click to connect';
 };
 
@@ -81,6 +83,7 @@ export default function IndustrialUI({
   onSendMessage,
   isLoading,
   mcpServers,
+  backendError,
   onMCPConnect,
   onMCPDisconnect,
   onOpenSettings,
@@ -219,12 +222,12 @@ export default function IndustrialUI({
               key={server.id}
               onClick={() => handleServerClick(server)}
               className={`sb-link${server.status === 'connected' ? ' is-active' : ''}`}
-              title={`${server.name} — ${statusLabel(server.status)}`}
+              title={`${server.name} — ${statusLabel(server)}`}
             >
               <IconServer className="sb-ico" />
               <span className="sb-name">{server.name}</span>
               <span className={statusDot(server.status)} />
-              <span className="sr-only">{statusLabel(server.status)}</span>
+              <span className="sr-only">{statusLabel(server)}</span>
             </button>
           ))}
 
@@ -331,6 +334,7 @@ export default function IndustrialUI({
       <main className="main">
         <div className="transcript">
           <div className="transcript-inner">
+            {backendError && <p className="turn-error" role="alert">{backendError}</p>}
             {messages.length === 0 && !isLoading && (
               <div className="console-empty">
                 <IconTerminal className="ce-mark" />

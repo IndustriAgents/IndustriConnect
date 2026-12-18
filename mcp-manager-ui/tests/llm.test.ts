@@ -7,6 +7,13 @@ import type { MCPServer, MCPToolCallResult } from '../src/types/mcp-types';
 // calls below are mocked; the tests never contact cloud providers or devices.
 const originalWebSocket = globalThis.WebSocket;
 globalThis.WebSocket = class {} as typeof WebSocket;
+Object.defineProperty(globalThis, 'window', {
+  value: Object.assign(new EventTarget(), { location: { hash: '', pathname: '/', search: '' } }),
+  configurable: true,
+});
+Object.defineProperty(globalThis, 'sessionStorage', {
+  value: { getItem: () => null }, configurable: true,
+});
 const { mcpClientManager } = await import('../src/utils/mcp-client');
 globalThis.WebSocket = originalWebSocket;
 const { callCloudLLM, callOllama, isChatBackendReady } = await import('../src/utils/llm');
