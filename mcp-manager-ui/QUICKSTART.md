@@ -67,7 +67,7 @@ link and access to this computer can run commands as you, so do not share it.
 ## Troubleshooting
 
 **Application won't start:**
-- Ensure Node.js 18+ is installed: `node --version`
+- Ensure Node.js 20.19+, or 22.12+, is installed: `node --version`
 - Delete `node_modules` and reinstall: `rm -rf node_modules mcp-backend/node_modules && npm install && (cd mcp-backend && npm install)`
 
 **Theme not working:**
