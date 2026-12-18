@@ -15,7 +15,7 @@ The IndustriConnect MCP Manager: a web console for talking to industrial MCP ser
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18 or higher)
+- Node.js 20.19 or newer in the 20.x line, or 22.12 or newer
 - npm or yarn
 - Python (for running MCP servers like MQTT/OPC UA)
 - `uv` (Python package manager)
