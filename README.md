@@ -1,4 +1,4 @@
-# IndustriConnect MCP Suite
+# IndustriConnect
 
 [![License: MIT](https://img.shields.io/github/license/IndustriAgents/IndustriConnect)](LICENSE)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-server_suite-0b7285)](https://modelcontextprotocol.io)
