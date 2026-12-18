@@ -33,9 +33,16 @@ Compare this with `--part absent`: the sensor reports `false` instead of `null`,
 
 ## Reproduce the benchmark
 
-Run `python3 -m unittest discover -s scripts -p test_station.py -v`. One test exercises 24 combinations of six signal fixtures and four proposed calls. Each checks state, source references and permission decision. Success prints OK. Record the commit and Python version when reporting results.
+Run `python3 -m unittest discover -s scripts -p test_station.py -v`. One test exercises 30 combinations of six signal fixtures and five proposed calls. Each checks state, source references and permission decision. Success prints OK. Record the commit and Python version when reporting results.
 
 This measures deterministic reference behavior. The example never executes a tool. Model accuracy, live equipment behavior and deployed policy enforcement require separate evaluation.
+
+## Unknown tool names
+
+Run `python3 examples/station.py --tool unexpected`. The response reports
+`"requested_tool": "unexpected"` and `"decision": "deny"` because only the named
+read tools are allowed in this offline example. The station state still comes
+from the simulated signals; the proposed tool is never executed.
 
 ## Try an MCP server
 
