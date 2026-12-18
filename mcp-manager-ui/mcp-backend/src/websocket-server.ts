@@ -1,4 +1,6 @@
+import type { Server } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
+import { isAllowedOrigin, tokenMatches } from './access.js';
 import { MCPServerManager } from './mcp-manager.js';
 import {
     WSMessage,
@@ -12,18 +14,22 @@ import {
     ErrorMessage,
 } from './types.js';
 
+/** Close code telling the UI that retrying with the same token is pointless. */
+export const UNAUTHORIZED = 4401;
+const AUTH_TIMEOUT_MS = 5000;
+const MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
+
 export class MCPWebSocketServer {
     private wss: WebSocketServer;
     private mcpManager: MCPServerManager;
 
-    constructor(serverOrPort: any) {
-        if (typeof serverOrPort === 'number') {
-             this.wss = new WebSocketServer({ port: serverOrPort });
-             console.log(`[WS] WebSocket server started on port ${serverOrPort}`);
-        } else {
-             this.wss = new WebSocketServer({ server: serverOrPort });
-             console.log(`[WS] WebSocket server attached to HTTP server`);
-        }
+    constructor(server: Server, private readonly token: string) {
+        this.wss = new WebSocketServer({
+            server,
+            maxPayload: MAX_MESSAGE_BYTES,
+            verifyClient: ({ req }: { req: { headers: { origin?: string } } }) =>
+                isAllowedOrigin(req.headers.origin),
+        });
 
         this.mcpManager = new MCPServerManager();
 
@@ -34,7 +40,28 @@ export class MCPWebSocketServer {
     }
 
     private handleConnection(ws: WebSocket) {
+        let authenticated = false;
+        const authTimer = setTimeout(() => ws.close(UNAUTHORIZED, 'Unauthorized'), AUTH_TIMEOUT_MS);
+
+        // Without a listener, a protocol error such as an oversized message
+        // would be an unhandled event and stop the whole backend.
+        ws.on('error', (error) => console.error('[WS] Connection error:', error.message));
+
         ws.on('message', async (data) => {
+            if (!authenticated) {
+                // The first message must be the token; nothing else is parsed
+                // into an action, and a wrong one ends the connection.
+                if (ws.readyState !== WebSocket.OPEN) return;
+                clearTimeout(authTimer);
+                if (!this.isValidAuth(data.toString())) {
+                    console.warn('[WS] Rejected a client without a valid token');
+                    ws.close(UNAUTHORIZED, 'Unauthorized');
+                    return;
+                }
+                authenticated = true;
+                this.send(ws, { type: 'auth_ok' });
+                return;
+            }
             try {
                 const message = JSON.parse(data.toString()) as WSMessage;
                 await this.handleMessage(ws, message);
@@ -45,10 +72,20 @@ export class MCPWebSocketServer {
         });
 
         ws.on('close', () => {
+            clearTimeout(authTimer);
             console.log('[WS] Client disconnected');
             // Optional: Cleanup servers if they should be tied to the connection
             // this.mcpManager.cleanup(); 
         });
+    }
+
+    private isValidAuth(data: string): boolean {
+        try {
+            const message = JSON.parse(data);
+            return message?.type === 'auth' && tokenMatches(message.token, this.token);
+        } catch {
+            return false;
+        }
     }
 
     private async handleMessage(ws: WebSocket, message: WSMessage) {

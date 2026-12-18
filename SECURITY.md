@@ -27,6 +27,9 @@ application on the office network.
   it has been given.
 - **Do not expose a server beyond the host running the client.** These are
   stdio processes meant to run beside the MCP client, not network services.
+- **Keep `mcp-manager-ui` local.** Its backend starts the commands in your server
+  configuration. It listens only on this computer and needs the access token
+  printed at startup. Do not put it behind a proxy, tunnel or public host.
 - **Segment the network.** The server should sit where a PLC engineering
   workstation would sit, behind whatever separates your control network from
   everything else.

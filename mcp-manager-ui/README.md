@@ -33,17 +33,19 @@ The IndustriConnect MCP Manager: a web console for talking to industrial MCP ser
 Start both the frontend UI and the backend service with a single command:
 
 ```bash
-PORT=3003 npm run dev
+npm run dev
 ```
 
 This will start:
 - Frontend UI at http://localhost:3000
-- `mcp-backend`, serving HTTP and WebSocket on one port, at http://localhost:3003
+- `mcp-backend`, serving HTTP and WebSocket on one port, at http://127.0.0.1:3003
 
-Keep `PORT=3003`: the UI looks for the backend at `ws://localhost:3003`.
-Without it the backend listens on its default port, 3000, which the UI itself
-uses, and **Connect** fails. In PowerShell, run `$env:PORT=3003; npm run dev`
-instead.
+`npm run dev` opens the console in your browser with a one-time access token
+and prints the same link in the terminal. The backend accepts only pages that
+have this token, and listens only on this computer, because it can start any
+command in your server configuration. If the console says it has no valid access
+token, for example after a restart, open the newly printed link. Anyone with the
+link and access to this computer can run commands as you, so do not share it.
 
 ## Usage
 
@@ -58,7 +60,7 @@ instead.
      protocol folders are populated
 
 2. **Connect to MCP Servers**
-   - Keep the backend running (`PORT=3003 npm run dev` starts it). It launches each configured server over stdio when you connect, so you do not start the servers yourself
+   - Keep the backend running (`npm run dev` starts it). It launches each configured server over stdio when you connect, so you do not start the servers yourself
    - Click a server in the sidebar to connect it, and click it again to disconnect
    - Connected servers show a green dot, and the top bar counts how many are live
 

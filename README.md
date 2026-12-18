@@ -239,7 +239,7 @@ The `mcp-manager-ui` project provides a browser UI for:
 cd mcp-manager-ui
 npm install
 (cd mcp-backend && npm install)
-PORT=3003 npm run dev   # UI on http://localhost:3000, backend on port 3003
+npm run dev   # opens the UI; the backend accepts only the link it prints
 ```
 
 Add servers under **Server configuration** in the same `mcpServers` JSON

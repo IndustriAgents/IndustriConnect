@@ -5,6 +5,7 @@ class FakeSocket {
   static instances: FakeSocket[] = [];
   onopen?: () => void;
   onmessage?: (event: { data: string }) => void;
+  onclose?: (event: { code: number }) => void;
   sent: any[] = [];
   failSend = false;
   constructor(_url: string) { FakeSocket.instances.push(this); }
@@ -20,13 +21,27 @@ class FakeSocket {
 }
 
 Object.defineProperty(globalThis, 'WebSocket', { value: FakeSocket, configurable: true });
-Object.defineProperty(globalThis, 'window', { value: new EventTarget(), configurable: true });
+const page = Object.assign(new EventTarget(), {
+  location: { hash: '#token=page-token', pathname: '/', search: '' },
+  history: { replaceState: () => { page.location.hash = ''; } },
+});
+Object.defineProperty(globalThis, 'window', { value: page, configurable: true });
+const stored = new Map<string, string>();
+Object.defineProperty(globalThis, 'sessionStorage', {
+  value: {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => stored.set(key, value),
+  },
+  configurable: true,
+});
 const { MCPClientManager } = await import('../src/utils/mcp-client.ts');
 
 function connected() {
   const manager = new MCPClientManager();
   const socket = FakeSocket.instances.at(-1)!;
   socket.onopen?.();
+  assert.deepEqual(socket.sent.shift(), { type: 'auth', token: 'page-token' });
+  socket.onmessage?.({ data: JSON.stringify({ type: 'auth_ok' }) });
   manager.addServer({
     id: 'fixture', name: 'Fixture', status: 'connected',
     config: { command: 'fixture', args: [] },
@@ -88,4 +103,41 @@ test('a synchronous send failure rejects and releases the request listener', asy
   socket.reply(socket.sent[0], { content: [] });
   assert.deepEqual(await next, { content: [] });
   t.mock.timers.tick(30000);
+});
+
+test('the token leaves the address bar but survives a reload', () => {
+  connected();
+  assert.equal(page.location.hash, '');
+  assert.equal([...stored.values()][0], 'page-token');
+});
+
+test('no request is sent before the backend accepts the token', async () => {
+  const manager = new MCPClientManager();
+  const socket = FakeSocket.instances.at(-1)!;
+  manager.addServer({
+    id: 'fixture', name: 'Fixture', status: 'connected',
+    config: { command: 'fixture', args: [] },
+  });
+  socket.onopen?.();
+  await manager.connectToServer('fixture');
+  await assert.rejects(manager.callTool('fixture', 'read', {}), /not connected/);
+  assert.deepEqual(socket.sent.map(m => m.type), ['auth']);
+});
+
+test('a rejected token is reported, not retried, until a new link is opened', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { manager, socket } = connected();
+  socket.onclose?.({ code: 4401 });
+  const attempts = FakeSocket.instances.length;
+  t.mock.timers.tick(60000);
+  assert.equal(FakeSocket.instances.length, attempts);
+  assert.match(manager.getBackendError()!, /access token/);
+
+  page.location.hash = '#token=fresh-token';
+  page.dispatchEvent(new Event('hashchange'));
+  const retry = FakeSocket.instances.at(-1)!;
+  retry.onopen?.();
+  assert.equal(retry.sent[0].token, 'fresh-token');
+  retry.onmessage?.({ data: JSON.stringify({ type: 'auth_ok' }) });
+  assert.equal(manager.getBackendError(), null);
 });

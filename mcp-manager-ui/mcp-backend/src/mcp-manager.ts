@@ -1,5 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { TOKEN_VARIABLE } from './access.js';
 import { MCPServerConfig, MCPTool } from './types.js';
 import { normalizeToolResult } from './tool-result.js';
 
@@ -27,11 +28,14 @@ export class MCPServerManager {
         console.log(`[MCP Manager] Spawning server ${serverName} (${serverId})`);
         console.log(`[MCP Manager] Command: ${config.command} ${config.args.join(' ')}`);
 
+        // A server has no use for the token that controls this backend.
+        const { [TOKEN_VARIABLE]: _token, ...inherited } = process.env;
+
         // StdioClientTransport handles spawning the process
         const transport = new StdioClientTransport({
             command: config.command,
             args: config.args,
-            env: { ...process.env, ...config.env } as Record<string, string>, // Merge with current env
+            env: { ...inherited, ...config.env } as Record<string, string>, // Merge with current env
             stderr: 'inherit', // Pipe stderr to parent stderr for debugging
         });
 

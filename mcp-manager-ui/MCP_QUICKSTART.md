@@ -55,7 +55,7 @@ You have three options:
 cd mcp-manager-ui
 npm install
 (cd mcp-backend && npm install)   # the backend has its own dependencies
-PORT=3003 npm run dev
+npm run dev
 ```
 
 The browser cannot start processes itself, so this also starts `mcp-backend`.
@@ -63,10 +63,12 @@ When you click a configured server in the sidebar, the backend launches it over 
 command, arguments and environment from your configuration. You do not start
 the MCP servers yourself. The UI opens at http://localhost:3000.
 
-Keep `PORT=3003`: the UI looks for the backend at `ws://localhost:3003`.
-Without it the backend listens on its default port, 3000, which the UI itself
-uses, and server connections fail. In PowerShell, run `$env:PORT=3003; npm run dev`
-instead.
+`npm run dev` opens the console in your browser with a one-time access token
+and prints the same link in the terminal. The backend accepts only pages that
+have this token, and listens only on this computer, because it can start any
+command in your server configuration. If the console says it has no valid access
+token, for example after a restart, open the newly printed link. Anyone with the
+link and access to this computer can run commands as you, so do not share it.
 
 Check that each command works from a terminal first. It should start and then
 wait for an MCP client on stdin. Stop it with Ctrl+C.
@@ -116,9 +118,9 @@ Once connected, you can reference MCP capabilities in your chat:
 ## Troubleshooting
 
 **Server won't connect:**
-- Ensure `mcp-backend` is running on port 3003: `curl http://localhost:3003/health`
+- Ensure `mcp-backend` is running on port 3003: `curl http://127.0.0.1:3003/health`
   should answer `{"status":"ok","service":"mcp-backend"}`. If it does not, start
-  the UI with `PORT=3003 npm run dev`, which starts the backend alongside it
+  the UI with `npm run dev`, which starts the backend alongside it
 - Check that paths in configuration are correct, and that the command runs from a terminal
 - Verify environment variables are set properly
 

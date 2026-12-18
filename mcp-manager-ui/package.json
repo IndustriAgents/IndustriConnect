@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev": "node scripts/dev.mjs",
     "dev:frontend": "vite",
     "dev:backend": "cd mcp-backend && npm run dev",
     "build": "tsc && vite build",

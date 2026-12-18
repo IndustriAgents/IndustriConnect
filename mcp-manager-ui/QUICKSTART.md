@@ -11,16 +11,20 @@ cd mcp-backend && npm install && cd ..
 ## Running the Application
 
 ```bash
-PORT=3003 npm run dev
+npm run dev
 ```
 
 The application will automatically open in your browser at `http://localhost:3000`.
 
 The same command starts `mcp-backend`, which launches MCP servers when you click
-**Connect**. Keep `PORT=3003`: the UI looks for the backend at
-`ws://localhost:3003`. Without it the backend takes its default port, 3000,
-which the UI already uses, and **Connect** fails. In PowerShell, run
-`$env:PORT=3003; npm run dev` instead.
+**Connect**.
+
+`npm run dev` opens the console in your browser with a one-time access token
+and prints the same link in the terminal. The backend accepts only pages that
+have this token, and listens only on this computer, because it can start any
+command in your server configuration. If the console says it has no valid access
+token, for example after a restart, open the newly printed link. Anyone with the
+link and access to this computer can run commands as you, so do not share it.
 
 ## First Steps
 
