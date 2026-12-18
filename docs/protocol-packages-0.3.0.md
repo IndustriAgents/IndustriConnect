@@ -9,6 +9,10 @@ All nine packages are published at **0.3.0** on both npm and PyPI. Both
 registries use the same distribution name. Registry downloads were verified
 against the tested GitHub artifacts and installed outside the source checkout.
 
+This page records the 0.3.0 release. Later releases are published as
+`<protocol>-mcp-server` (MQTT: `mqtt-sparkplug-mcp-server`); see
+[protocol architecture](protocol-architecture.md).
+
 | Repository and pinned revision | Suite submodule | PyPI / npm package | Advertised tools |
 |---|---|---|---:|
 | [BACnet-MCP](https://github.com/IndustriAgents/BACnet-MCP/tree/53607c2c74c538ee4be1e093260d1026114ed396) | `BACnet-Project` | [industriagents-bacnet-mcp](https://pypi.org/project/industriagents-bacnet-mcp/0.3.0/) · [npm](https://www.npmjs.com/package/industriagents-bacnet-mcp/v/0.3.0) | 5 |
