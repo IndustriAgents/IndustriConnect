@@ -142,7 +142,10 @@ uv run --project BACnet-Project/bacnet-python --locked bacnet-mcp --help
 
 For deployment, launch the desired command from its built local wheel or npm
 tarball. Use a separate stdio process for each configured endpoint. Package names
-are `industriagents-<protocol>-mcp`; Python module and command names are unchanged.
+follow OPC UA's `opcua-mcp-server`: `<protocol>-mcp-server`, except MQTT, which is
+`mqtt-sparkplug-mcp-server` because `mqtt-mcp-server` belongs to another project.
+Releases up to 0.3.0 were published as `industriagents-<protocol>-mcp`. Python
+module and command names are unchanged; each package name also works as a command.
 
 The workspace helper's own stale-artifact and failure-reporting regressions run
 without third-party Python dependencies:
