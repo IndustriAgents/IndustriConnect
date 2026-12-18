@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ThemeProvider } from './components/ThemeProvider';
+import ApprovalDialog from './components/ApprovalDialog';
 import IndustrialUI from './components/IndustrialUI';
 import MCPServerConfigPanel from './components/MCPServerConfig';
 import ModelSettings from './components/ModelSettings';
@@ -249,6 +250,7 @@ function AppContent() {
         isModelReady={isModelReady}
         onOpenModelSettings={() => setShowModelSettings(true)}
       />
+      <ApprovalDialog />
       {showMCPConfig && (
         <MCPServerConfigPanel
           config={mcpConfig}

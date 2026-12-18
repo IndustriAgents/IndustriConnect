@@ -60,7 +60,7 @@ const unknownWrite = {
 };
 
 const tools = [
-    { name: 'echo', description: 'Echo text', inputSchema: { type: 'object', properties: { text: { type: 'string' } } } },
+    { name: 'echo', description: 'Echo text', inputSchema: { type: 'object', properties: { text: { type: 'string' } } }, annotations: { readOnlyHint: true } },
     { name: 'read_register', inputSchema: { type: 'object' }, outputSchema: envelopeSchema },
     { name: 'write_register', inputSchema: { type: 'object' }, outputSchema: envelopeSchema },
     { name: 'malformed_read', inputSchema: { type: 'object' }, outputSchema: envelopeSchema },

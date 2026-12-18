@@ -6,6 +6,7 @@ import {
   OllamaConfig,
 } from '../types';
 import { MCPTool, MCPToolCall, MCPToolCallResult } from '../types/mcp-types';
+import { approvalQueue, needsApproval } from './approval';
 import { mcpClientManager } from './mcp-client';
 
 type LLMReply = { content: string; toolCalls?: MCPToolCall[]; error?: boolean };
@@ -67,7 +68,9 @@ const buildSystemMessage = (mcpTools: MCPTool[]): string => {
     'state the values with their units and mention anything that failed. ' +
     'A failed or timed-out control may already have executed. Never automatically retry a write, ' +
     'method call or other control when outcome is unknown, request_sent is null, or delivery is uncertain. ' +
-    'Report that uncertainty and ask the operator to verify device state before another control.\n\n' +
+    'Report that uncertainty and ask the operator to verify device state before another control. ' +
+    'The console asks the operator to approve each call that is not read-only, so call the tool directly instead of asking first. ' +
+    'If the operator declines, do not try again or look for another way to do it.\n\n' +
     'OPC UA NodeId reminder: numeric ids use the form ns=<namespace>;i=<integer> (for example, ns=2;i=2). ' +
     'String ids must use ns=<namespace>;s=<string> (for example, ns=2;s=TEMP_NODE_ID). ' +
     'Never put non-numeric values after i=.\n\n' +
@@ -135,16 +138,33 @@ const executeMCPToolCall = async (
     arguments: {},
     timestamp: new Date(),
   };
-  const server = tool && mcpClientManager.getServers().find(
-    (candidate) => candidate.id === tool.serverId && candidate.status === 'connected',
-  );
-  if (!tool || !server || !server.tools?.some((candidate) => candidate.name === tool.originalName)) {
-    return { ...call, result: errorResult(`Tool "${functionName}" is not available on its connected MCP server; the tool was not called.`) };
-  }
+  // The tool as its connected server offers it now, not as it was when the
+  // model was told about it.
+  const currentTool = () => tool && mcpClientManager.getServers()
+    .find((candidate) => candidate.id === tool.serverId && candidate.status === 'connected')
+    ?.tools?.find((candidate) => candidate.name === tool.originalName);
+  const unavailable = () => ({
+    ...call,
+    result: errorResult(`Tool "${functionName}" is not available on its connected MCP server; the tool was not called.`),
+  });
+  const offered = currentTool();
+  if (!tool || !offered) return unavailable();
   try {
     call.arguments = parseToolArguments(rawArgs);
   } catch (error) {
     return { ...call, result: errorResult((error as Error).message) };
+  }
+  if (needsApproval(offered)) {
+    const approved = await approvalQueue.ask({
+      serverName: tool.serverName,
+      toolName: tool.originalName,
+      arguments: call.arguments,
+    });
+    if (!approved) {
+      return { ...call, result: errorResult('The operator declined this call; it was not run. Do not retry it.') };
+    }
+    // The answer can take minutes, and the server may have changed meanwhile.
+    if (currentTool() !== offered) return unavailable();
   }
   try {
     const result = await mcpClientManager.callTool(tool.serverId, tool.originalName, call.arguments);

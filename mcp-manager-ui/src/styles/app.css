@@ -431,6 +431,19 @@
   padding: 12px 20px; border-top: 1px solid var(--line); background: var(--bg-deep);
 }
 
+.approval-reason { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.approval-call {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px;
+  margin-top: 16px; font-size: 13px; line-height: 1.5;
+}
+.approval-arg { display: contents; }
+.approval-call dt { color: var(--ink-faint); overflow-wrap: anywhere; max-width: 160px; }
+.approval-call dd { color: var(--ink); overflow-wrap: anywhere; font-family: var(--mono); }
+.approval-call pre {
+  max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: inherit;
+}
+
 .modal-section + .modal-section {
   margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line);
 }
