@@ -52,6 +52,7 @@ test('connects, discovers tools, calls a tool and disconnects the process', asyn
         name: 'echo',
         description: 'Echo text',
         inputSchema: { type: 'object', properties: { text: { type: 'string' } } },
+        annotations: { readOnlyHint: true },
     });
     assert.deepEqual(await manager.listTools('fixture'), spawned.tools);
 

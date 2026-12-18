@@ -90,6 +90,16 @@ request opts into [Anthropic’s server-side fallback](https://platform.claude.c
 (`fallbacks: "default"`). If the refusal category has a recommended fallback,
 the API retries there; categories without a recommended fallback remain refused.
 
+## Approving writes
+
+The console asks before it runs any tool that its server does not mark read-only
+(`readOnlyHint: true`), including tools with no label. The dialog shows the
+server, tool and exact arguments. Each approval covers one call; Escape declines.
+
+The label comes from the MCP server, so connect only servers you trust. The
+prompt applies to this console only: other MCP clients follow their own rules,
+and each server's own write settings still apply.
+
 ## Project Structure
 
 ```

@@ -70,6 +70,11 @@ export interface MCPTool {
         properties?: { [key: string]: MCPToolParameter };
         required?: string[];
     };
+    /** What the server says the tool does. Absent hints mean it may change things. */
+    annotations?: {
+        readOnlyHint?: boolean;
+        destructiveHint?: boolean;
+    };
 }
 
 /**

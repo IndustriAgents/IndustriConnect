@@ -31,6 +31,10 @@ export interface MCPTool {
         properties?: Record<string, MCPToolParameter>;
         required?: string[];
     };
+    annotations?: {
+        readOnlyHint?: boolean;
+        destructiveHint?: boolean;
+    };
 }
 
 /**

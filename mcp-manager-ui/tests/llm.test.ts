@@ -16,6 +16,7 @@ Object.defineProperty(globalThis, 'sessionStorage', {
 });
 const { mcpClientManager } = await import('../src/utils/mcp-client');
 globalThis.WebSocket = originalWebSocket;
+const { approvalQueue } = await import('../src/utils/approval');
 const { callCloudLLM, callOllama, isChatBackendReady } = await import('../src/utils/llm');
 
 type Provider = CloudProvider | 'ollama';
@@ -28,7 +29,10 @@ let result: MCPToolCallResult;
 beforeEach(() => {
   servers = ['first', 'second'].map((name) => ({
     id: name, name, status: 'connected', config: { command: 'fixture', args: [] },
-    tools: [{ name: 'read_register', description: 'Read a register.', inputSchema: { type: 'object' } }],
+    tools: [{
+      name: 'read_register', description: 'Read a register.', inputSchema: { type: 'object' },
+      annotations: { readOnlyHint: true },
+    }],
   }));
   dispatched = [];
   result = { success: true, content: [{ type: 'text', text: 'value=42' }, { type: 'text', text: 'unit=bar' }] };
@@ -184,6 +188,66 @@ for (const provider of providers) {
     assert.equal(dispatched.length, 0);
   });
 }
+
+for (const provider of providers) {
+  const write = () => {
+    servers[1].tools![0].annotations = { readOnlyHint: false, destructiveHint: true };
+    return requests((body, round) => respond(round === 1
+      ? toolReply(provider, names(provider, body)[1], { address: 0, value: 60 }) : textReply(provider)));
+  };
+
+  test(`${provider}: a write waits for approval and sends exactly what was shown`, async () => {
+    write();
+    const shown: any[] = [];
+    const stop = approvalQueue.subscribe(current => {
+      if (!current) return;
+      shown.push(current);
+      assert.equal(dispatched.length, 0);
+      setImmediate(() => approvalQueue.answer(current.id, true));
+    });
+    await invoke(provider);
+    stop();
+    assert.equal(shown.length, 1);
+    assert.equal(shown[0].serverName, 'second');
+    assert.deepEqual(dispatched, [{ serverId: 'second', name: shown[0].toolName, args: shown[0].arguments }]);
+    assert.deepEqual(shown[0].arguments, { address: 0, value: 60 });
+  });
+
+  test(`${provider}: a declined write is never sent and the model is told so`, async () => {
+    const bodies = write();
+    const stop = approvalQueue.subscribe(current => {
+      if (current) setImmediate(() => approvalQueue.answer(current.id, false));
+    });
+    const reply = await invoke(provider);
+    stop();
+    assert.equal(dispatched.length, 0);
+    assert.equal((reply.toolCalls?.[0].result?.result as any).outcome, 'not_sent');
+    assert.match(JSON.stringify(bodies[1]), /operator declined/);
+  });
+}
+
+test('a write is declined when nobody can be asked', async () => {
+  servers[1].tools![0].annotations = undefined;
+  requests((body, round) => respond(round === 1
+    ? toolReply('openai', names('openai', body)[1]) : textReply('openai')));
+  await invoke('openai');
+  assert.equal(dispatched.length, 0);
+});
+
+test('an approval does not carry over to a server that changed while waiting', async () => {
+  servers[1].tools![0].annotations = undefined;
+  requests((body, round) => respond(round === 1
+    ? toolReply('openai', names('openai', body)[1]) : textReply('openai')));
+  const stop = approvalQueue.subscribe(current => {
+    if (!current) return;
+    servers[1].tools = [{ ...servers[1].tools![0] }];
+    setImmediate(() => approvalQueue.answer(current.id, true));
+  });
+  const reply = await invoke('openai');
+  stop();
+  assert.equal(dispatched.length, 0);
+  assert.match(reply.toolCalls?.[0].result?.error || '', /not available/);
+});
 
 test('Anthropic: fallback retains the boundary and valid thinking, without dispatching discarded tools', async () => {
   const boundary = { type: 'fallback', from: { model: 'claude-opus-5-5' }, to: { model: 'claude-opus-4-8' } };

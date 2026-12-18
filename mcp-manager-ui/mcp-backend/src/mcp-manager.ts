@@ -95,6 +95,8 @@ export class MCPServerManager {
                 description: tool.description,
                 // The SDK types nested properties as plain JSON Schema objects
                 inputSchema: tool.inputSchema as MCPTool['inputSchema'],
+                // The UI asks the operator before running anything not read-only.
+                ...(tool.annotations ? { annotations: tool.annotations } : {}),
             }));
 
             console.log(`[MCP Manager] Found ${tools.length} tools from ${serverName}`);
